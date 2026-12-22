@@ -1,0 +1,88 @@
+OPPGJORT AI – OPPSETT PÅ CLOUDFLARE WORKERS
+============================================
+
+Innhold
+  public/index.html   – nettsiden
+  src/worker.js       – sender /api/... til serverfunksjonene
+  src/functions/...   – innlogging (/api/auth/...) og AI-lesing (/api/ai)
+  src/functions/api/auth/vipps.js – innlogging med Vipps
+  src/lib/core.js     – felles hjelpefunksjoner
+  src/quota.js        – teller for AI-lesinger (Durable Object)
+  (AI-instruksjonen for hver prosjekttype ligger i src/functions/api/ai.js)
+  wrangler.jsonc      – oppsettet Cloudflare leser
+
+1. GITHUB
+   Legg ALT innholdet i denne mappen øverst i repositoryet ditt (ikke i en undermappe).
+   Slett de gamle mappene «functions» og «lib» som lå øverst fra før.
+   wrangler.jsonc må ligge øverst.
+
+2. NAVN
+   I wrangler.jsonc står "name": "test". Det må være nøyaktig samme navn som appen
+   din har i Cloudflare. Bytter du navn på appen, bytt også her.
+
+3. BYGGEINNSTILLINGER (Settings → Build)
+   Build command:   tomt
+   Deploy command:  npx wrangler deploy
+   Lagringen (KV) og telleren for AI-lesinger (Durable Object «Quota»)
+   lages automatisk ved publisering.
+
+4. HEMMELIGHETER (Settings → Variables and Secrets → Add)
+   Legg inn alle fire som type «Secret»:
+     ANTHROPIC_API_KEY   – fra platform.claude.com (sett også en utgiftsgrense der)
+     RESEND_API_KEY      – fra resend.com
+     MAIL_FROM           – f.eks. Oppgjort AI <kode@dittdomene.no>
+     SESSION_SECRET      – lang tilfeldig tekst, minst 40 tegn
+   Valgfritt: AI_MONTHLY_LIMIT (standard 300 lesinger per bruker per måned).
+   Hemmelighetene kan først legges inn når én publisering har lyktes.
+
+4b. TESTPASSORD (valgfritt, men enklest for å komme i gang)
+   Legg til som «Secret»:
+     TEST_PASSWORD       – passordet du gir til testerne
+   Valgfritt:
+     TEST_LIMIT          – antall AI-lesinger alle testere deler per måned (standard 200)
+   Med bare testpassord trenger du ikke RESEND_API_KEY og MAIL_FROM ennå.
+   Da trenger du bare ANTHROPIC_API_KEY, SESSION_SECRET og TEST_PASSWORD.
+   Bytt passordet når du vil stenge for testere. Alle som er logget inn som tester,
+   blir da logget ut automatisk og må få det nye passordet.
+
+5. TEST
+   Åpne adressen som slutter på .workers.dev, trykk «Logg inn», og les en kvittering med AI.
+
+BESKYTTELSE MOT MISBRUK
+   - AI-lesinger reserveres i telleren FØR AI-en kalles. Kan ikke telleren nås,
+     stoppes forespørselen.
+   - Feiler AI-kallet, får brukeren lesingen tilbake.
+   - Høyst 2 samtidige AI-forespørsler per bruker (4 for alle testere til sammen).
+   - Høyst 4 bilder per forespørsel.
+   - Innloggingsforsøk telles i Durable Object-telleren, så de ikke kan omgås med
+     mange samtidige forsøk: 5 forsøk per engangskode, 10 passordforsøk per
+     IP-adresse i timen og 200 passordforsøk totalt i timen.
+   - Sett i tillegg en utgiftsgrense på platform.claude.com (Spend limits).
+
+
+INNLOGGING MED VIPPS (valgfritt)
+================================
+Brukeren trykker «Logg inn med Vipps», bekrefter i Vipps-appen og logges inn med
+den bekreftede e-postadressen sin. Kvoten er den samme som ved innlogging med kode.
+
+1. Du trenger en bedriftsavtale med Vipps MobilePay (norsk organisasjonsnummer,
+   f.eks. enkeltpersonforetak) og produktet Logg inn / Vipps på Nett på et salgssted.
+   Et vanlig Vippsnummer holder ikke. Sjekk pris og vilkår i Vipps-portalen.
+2. I portal.vippsmobilepay.com → Utvikler/For developers → salgsstedet → Login:
+     Redirect URI: https://din-adresse/api/auth/vipps/callback
+     (nøyaktig, med https). Legg den inn både i test og produksjon.
+     Token endpoint authentication method: client_secret_basic (standard).
+3. Hent nøklene for salgsstedet: client_id og client_secret
+   (og gjerne subscription key og Merchant Serial Number).
+4. Hos Cloudflare: Settings → Variables and Secrets → Add:
+     VIPPS_CLIENT_ID          – client_id
+     VIPPS_CLIENT_SECRET      – client_secret (Secret)
+     VIPPS_ENV                – test   (bare mens du bruker Vipps sitt testmiljø; fjern i produksjon)
+     VIPPS_SUBSCRIPTION_KEY   – valgfritt
+     VIPPS_MSN                – valgfritt
+   Når VIPPS_CLIENT_ID og VIPPS_CLIENT_SECRET er satt, dukker Vipps-knappen opp.
+5. Vipps har egne regler for hvordan knappen skal se ut. Bytt gjerne den oransje
+   tekstknappen med Vipps sin offisielle knapp før lansering (se Vipps sin designguide).
+6. Nevn i personvernerklæringen at e-posten fra Vipps brukes til innlogging og kvote.
+
+API-nøkler skal ALDRI ligge i GitHub eller i index.html, bare i Cloudflare.
