@@ -4,6 +4,7 @@
 // VIPPS_SUBSCRIPTION_KEY og VIPPS_MSN (sendes med til brukerinfo hvis de er satt). Krever også SESSION_SECRET.
 // Brukeren logges inn med den bekreftede e-postadressen fra Vipps, så kvoten er den samme som ved innlogging med kode.
 import { normEmail, makeSession, sessionCookie, SESSION_DAYS } from "../../../lib/core.js";
+import { counter } from "../pay.js";
 
 const enc = new TextEncoder();
 const base = (env) => (env.VIPPS_ENV === "test" ? "https://apitest.vipps.no" : "https://api.vipps.no");
@@ -43,7 +44,7 @@ export async function onRequest({ request: req, env }) {
     const exp = Date.now() + STATE_MINUTES * 60_000;
     const val = `${state}.${exp}.${await sign(env.SESSION_SECRET, `vipps|${state}|${exp}`)}`;
     const auth = new URL(`${base(env)}/access-management-1.0/access/oauth2/auth`);
-    auth.search = new URLSearchParams({ client_id: env.VIPPS_CLIENT_ID, response_type: "code", scope: "openid email", state, redirect_uri: redirectUri }).toString();
+    auth.search = new URLSearchParams({ client_id: env.VIPPS_CLIENT_ID, response_type: "code", scope: "openid email name", state, redirect_uri: redirectUri }).toString();
     return new Response(null, { status: 302, headers: { Location: auth.toString(), "Set-Cookie": cookie(STATE_COOKIE, val, STATE_MINUTES * 60), "cache-control": "no-store" } });
   }
 
@@ -74,6 +75,10 @@ export async function onRequest({ request: req, env }) {
     const email = normEmail(info.email);
     // Bare bekreftet e-post godtas, så ingen kan logge inn som en annen og bruke kvoten deres
     if (!email || info.email_verified !== true) return back(url, "ingen-epost", [clear]);
+    // Navnet fra Vipps fyller ut registreringen (brukeren velger selv privat eller bedrift)
+    if (env.QUOTA && (info.given_name || info.family_name)) {
+      try { const q = await counter(env, email); if (!(await q.getProfile())) await q.setPrefill({ fornavn: String(info.given_name || "").slice(0, 60), etternavn: String(info.family_name || "").slice(0, 60) }); } catch {}
+    }
     return back(url, "ok", [clear, sessionCookie(await makeSession(env, email), SESSION_DAYS * 86400)]);
   } catch {
     return back(url, "feil", [clear]);

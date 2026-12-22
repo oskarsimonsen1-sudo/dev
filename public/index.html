@@ -35,7 +35,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </style>
 <header><div class="wrap">
   <div class="logo"><i></i>Oppgjort<span class="aib">AI</span></div>
-  <div class="hright"><nav class="hnav" id="hnav" aria-label="Veiledning"><a href="#slik-gjor-du" data-tab="slik-gjor-du">Slik gjør du</a><a href="#priser" data-tab="priser">Priser</a></nav><button class="hlog" id="hlogin" hidden>Logg inn</button><div class="hacct" id="hacct" hidden><button class="hlog ghost" id="hacctb" aria-haspopup="true" aria-expanded="false"></button><div class="hmenu" id="hmenu" hidden><p id="husage"></p><button class="ghost" id="hlogout">Logg ut</button></div></div></div>
+  <div class="hright"><nav class="hnav" id="hnav" aria-label="Veiledning"><a href="#slik-gjor-du" data-tab="slik-gjor-du">Slik gjør du</a><a href="#priser" data-tab="priser">Priser</a></nav><button class="hlog" id="hlogin" hidden>Logg inn</button><div class="hacct" id="hacct" hidden><button class="hlog ghost" id="hacctb" aria-haspopup="true" aria-expanded="false"></button><div class="hmenu" id="hmenu" hidden><p id="husage"></p><button class="ghost" id="hprof" hidden>Endre opplysninger</button><a class="btn ghost" id="hbuy" href="#priser" hidden>Kjøp flere lesinger</a><button class="ghost" id="hlogout">Logg ut</button></div></div></div>
 </div></header>
 
 <style>
@@ -485,7 +485,7 @@ button.th{padding:0;cursor:pointer;position:relative;overflow:visible}
         <li>Ubegrenset antall kvitteringer og prosjekter</li>
         <li>Gjennomgang, godkjenning og kontroll</li>
         <li>Last ned Excel og PDF</li>
-        <li>20 AI-lesinger for å teste</li>
+        <li>20 AI-lesinger for å teste, når du logger inn</li>
       </ul>
       <a class="btn ghost" href="#regnskap">Kom i gang</a>
     </div>
@@ -497,10 +497,10 @@ button.th{padding:0;cursor:pointer;position:relative;overflow:visible}
       <ul>
         <li>Alt i Gratis</li>
         <li>500 AI-lesinger</li>
-        <li>Gjelder ett inntektsår, frem til skattemeldingen er levert</li>
+        <li>Gyldig til og med 31. desember året etter kjøpet</li>
         <li>Varsel om poster som bør sjekkes, som mulige private kjøp</li>
       </ul>
-      <button disabled>Kommer snart</button>
+      <button class="buy" data-plan="sesong" data-price="99 kr" disabled>Kommer snart</button>
     </div>
     <div class="plan">
       <h3>Skattesesong Pluss</h3>
@@ -511,10 +511,10 @@ button.th{padding:0;cursor:pointer;position:relative;overflow:visible}
         <li>2000 AI-lesinger</li>
         <li>Passer for flere prosjekter og flersidige fakturaer</li>
       </ul>
-      <button disabled>Kommer snart</button>
+      <button class="buy" data-plan="pluss" data-price="199 kr" disabled>Kommer snart</button>
     </div>
   </div>
-  <div class="addon"><div><b>Trenger du flere?</b><br><span class="small" style="font-size:15px">Kjøp 200 ekstra AI-lesinger når som helst i sesongen.</span></div><div style="display:flex;gap:12px;align-items:center"><span style="font:700 28px 'Space Grotesk',sans-serif">29 kr</span><button disabled style="opacity:1;background:var(--card);color:var(--mut);border-color:var(--line)">Kommer snart</button></div></div>
+  <div class="addon"><div><b>Trenger du flere?</b><br><span class="small" style="font-size:15px">Kjøp 200 ekstra AI-lesinger når som helst i sesongen.</span></div><div style="display:flex;gap:12px;align-items:center"><span style="font:700 28px 'Space Grotesk',sans-serif">29 kr</span><button class="buy ghost" data-plan="pafyll" data-price="29 kr" disabled>Kommer snart</button></div></div>
 </div></section>
 
 <section class="psec"><div class="wrap">
@@ -529,14 +529,14 @@ button.th{padding:0;cursor:pointer;position:relative;overflow:visible}
 <section class="psec faq"><div class="wrap">
   <h2>Spørsmål og svar</h2>
   <details><summary>Hva er én AI-lesing?</summary><p>Én kvittering eller faktura som AI-en leser og fyller ut. En PDF med flere sider teller som én lesing. «Les denne på nytt med AI» teller som en ny lesing.</p></details>
-  <details><summary>Hva skjer hvis jeg bruker opp lesingene?</summary><p>Du kan fortsatt føre resten selv, gratis. Eller du kan kjøpe 200 ekstra lesinger.</p></details>
-  <details><summary>Hvor lenge gjelder kjøpet?</summary><p>For ett inntektsår, frem til skattemeldingen for det året er levert. Ubrukte lesinger kan ikke tas med til neste år.</p></details>
+  <details><summary>Hva skjer hvis jeg bruker opp lesingene?</summary><p>Du kan fortsatt føre resten selv, gratis. Eller du kan kjøpe 200 ekstra lesinger. Kjøper du flere pakker, legges lesingene sammen.</p></details>
+  <details><summary>Hvor lenge gjelder kjøpet?</summary><p>Lesingene du kjøper, kan brukes til og med 31. desember året etter kjøpet. Kjøper du for eksempel i mars 2027, gjelder de ut 2028. Gratislesingene gjelder like lenge fra første gang du logger inn. Ubrukte lesinger refunderes ikke.</p></details>
   <details><summary>Fornyes det automatisk?</summary><p>Nei. Du betaler én gang, og det trekkes aldri noe mer.</p></details>
-  <details><summary>Ser dere kvitteringene mine?</summary><p>Nei. Kvitteringene lagres bare i din nettleser. Når AI-en leser en kvittering, sendes bildet til AI-tjenesten for å bli lest og lagres ikke hos oss. Vi lagrer bare e-postadressen du logger inn med og hvor mange lesinger du har brukt.</p></details>
-  <details><summary>Hvordan betaler jeg?</summary><p>Betaling er ikke satt opp ennå. Planen er Vipps og kort.</p></details>
+  <details><summary>Ser dere kvitteringene mine?</summary><p>Nei. Kvitteringene lagres bare i din nettleser. Når AI-en leser en kvittering, sendes bildet til AI-tjenesten for å bli lest og lagres ikke hos oss. Vi lagrer bare e-postadressen du logger inn med, navnet du registrerer (for bedrifter også firmanavn og organisasjonsnummer), kjøpene dine og hvor mange lesinger du har igjen.</p></details>
+  <details><summary>Hvordan betaler jeg?</summary><p>Med Vipps. Du logger inn, velger pakke og godkjenner betalingen i Vipps-appen. Lesingene legges til med en gang betalingen er godkjent.</p></details>
 </div></section>
 
-<section class="pnote"><div class="wrap">Prisene er foreløpige forslag og kan endres før lansering. Oppgjort AI gir en oversikt, ikke regnskaps- eller skatteråd.</div></section>
+<section class="pnote"><div class="wrap">Prisene er engangsbeløp. Oppgjort AI gir en oversikt, ikke regnskaps- eller skatteråd.</div></section>
 </div>
 
 <style>
@@ -572,6 +572,20 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-siz
 .vippsb{width:100%;justify-content:center;background:#ff5b24;border-color:#ff5b24;color:#fff;font-size:16px;min-height:48px}
 .vippsb:hover{background:#e84e1b;border-color:#e84e1b}
 .lor{margin:0;display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.lor::before,.lor::after{content:"";flex:1;border-top:1px solid var(--line)}
+.notice{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:flex;align-items:flex-start;gap:12px;max-width:min(560px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
+.notice.ok{background:#0f5132;color:#fff}.notice.warn{background:#7a4b00;color:#fff}
+.notice .x{flex:none;width:32px;height:32px;min-height:32px;padding:0;border:0;background:transparent;color:inherit;font-size:16px}
+.hmenu .btn{justify-content:center}
+.seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg legend{margin-bottom:6px;padding:0}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid var(--line);border-radius:12px;font-weight:600}
+.seg input:checked+span{border-color:#2bb673;background:var(--field);color:var(--mintInk)}
+.seg input:focus-visible+span{outline:3px solid #2bb673;outline-offset:2px}
+.fl{display:grid;gap:4px;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
 .tpick{border:0;margin:0;padding:0;display:grid;gap:8px}
 .tpick legend{font-size:13px;margin-bottom:6px;padding:0}
 .tpick label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
@@ -611,6 +625,28 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-siz
       </div>
       <p id="lerr" role="alert" hidden style="margin:0;color:light-dark(#b42318,#ff8a80);font-size:14px"></p>
     
+</div></div>
+
+<div class="notice" id="notice" role="status" hidden><span id="noticet"></span><button class="x" id="noticex" aria-label="Lukk melding">✕</button></div>
+
+<div class="modal" id="profm" role="dialog" aria-modal="true" aria-labelledby="proft" hidden><div style="display:grid;gap:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 id="proft" style="margin:0">Fullfør registreringen</h2><button class="x" id="profx" aria-label="Lukk" style="border:0">✕</button></div>
+  <p id="profsub" style="margin:0">Fyll inn opplysningene under før du bruker AI-lesing eller kjøper lesinger.</p>
+  <fieldset class="seg" id="proftype"><legend class="small">Jeg registrerer meg som</legend>
+    <label><input type="radio" name="ptyp" value="privat" checked><span>Privat</span></label>
+    <label><input type="radio" name="ptyp" value="bedrift"><span>Bedrift</span></label>
+  </fieldset>
+  <div id="pbiz" hidden style="display:grid;gap:10px">
+    <label class="fl">Firmanavn<input id="pfirma" maxlength="100" autocomplete="organization"></label>
+    <label class="fl">Organisasjonsnummer<input id="porg" inputmode="numeric" maxlength="11" placeholder="9 siffer" autocomplete="off"></label>
+  </div>
+  <div class="two">
+    <label class="fl"><span id="pfnl">Fornavn</span><input id="pfn" maxlength="60" autocomplete="given-name"></label>
+    <label class="fl"><span id="penl">Etternavn</span><input id="pen" maxlength="60" autocomplete="family-name"></label>
+  </div>
+  <p id="proferr" role="alert" hidden style="margin:0;color:light-dark(#b42318,#ff8a80);font-size:14px"></p>
+  <p class="small" style="margin:0">Vi lagrer bare det du fyller inn her, sammen med e-postadressen og saldoen din. Kvitteringene dine blir fortsatt bare i nettleseren.</p>
+  <div class="mbtn"><button id="profsave">Lagre</button></div>
 </div></div>
 
 <div class="modal" id="newp" role="dialog" aria-modal="true" aria-labelledby="newpt" hidden><div style="display:grid;gap:14px;max-width:520px">
@@ -923,7 +959,8 @@ async function runAI(only){
       else if(c==="rate_limited")msg="Grensen for AI-bruk er nådd. Trykk «Les med AI» senere for å lese resten.";
       else if(c==="session_expired")msg="Du må logge inn på nytt.";
       else if(c==="login_required"){if(SRV){SRV.valid=false;aiCfgUI()}msg="Du må logge inn for å bruke AI-lesing.";openLogin()}
-      else if(c==="quota")msg="Du har brukt opp AI-lesingene for denne måneden. Resten kan fylles ut manuelt.";
+      else if(c==="profile_required"){msg="Fullfør registreringen før du bruker AI-lesing.";openProfile()}
+      else if(c==="quota")msg=SRV&&SRV.tester?"Testerne har brukt opp AI-lesingene for denne måneden. Resten kan fylles ut manuelt.":(SRV&&SRV.left>0?`Du har bare ${SRV.left} AI-lesinger igjen. Velg færre kvitteringer, eller kjøp flere under «Priser».`:"Du har brukt opp AI-lesingene dine. Kjøp flere under «Priser», eller fyll ut resten selv.");
       else if(c==="not_configured")msg="AI er ikke satt opp på serveren ennå.";
       else{if(c==="image_rejected"||c==="refused")use.forEach(i=>i.aiDone=true);fail+=use.length}
     }
@@ -934,7 +971,7 @@ async function runAI(only){
   if(ok){$("fs").value="ai";$("q").value="";$("fk").value="";shown=PAGE;render()}
   status((ok?`AI fylte ut ${nk(ok)}. Listen viser nå disse (Status: Fylt ut av AI). Grønne felt er forslag – sjekk dem. `:"")+(fail?`${fail} kunne ikke leses. `:"")+msg);
 }
-$("ai").onclick=()=>runAI();$("aistop").onclick=()=>ctl&&ctl.abort();
+$("ai").onclick=()=>{if(needProfile()){openProfile();return}runAI()};$("aistop").onclick=()=>ctl&&ctl.abort();
 // AI utenfor Claude: serverfunksjonen /api/ai
 const API_LIM={maxCount:4,maxInputBytes:4e6,mediaTypes:["image/jpeg","image/png","image/webp","image/gif"],maxEdge:1568};
 let MODE="",SRV=null;
@@ -953,8 +990,9 @@ const apiBackend={json:async(prompt,{images,signal,groups,proj})=>{
   catch(e){fail(e&&e.name==="AbortError"?"cancelled":"upstream_error")}
   const j=await r.json().catch(()=>({}));
   if(r.status===401)fail("login_required");
-  if(r.status===429)fail(j.error==="quota"?"quota":"rate_limited");
-  if(SRV&&j.used!=null){SRV.used=j.used;aiCfgUI()}
+  if(r.status===403&&j.error==="profile_required")fail("profile_required");
+  if(r.status===429){if(j.error==="quota"&&SRV&&j.left!=null){SRV.left=j.left;aiCfgUI()}fail(j.error==="quota"?"quota":"rate_limited")}
+  if(SRV&&(j.used!=null||j.left!=null)){if(j.used!=null)SRV.used=j.used;if(j.left!=null)SRV.left=j.left;aiCfgUI()}
   if(r.status===503&&j.error==="not_configured")fail("not_configured");
   if(r.status===503&&j.error==="storage_unavailable")fail("rate_limited");
   if(!r.ok)fail("upstream_error");
@@ -964,13 +1002,17 @@ let lgEmail="";
 function aiCfgUI(){if(MODE!=="server")return;
   $("aicfg").hidden=SRV.valid;
   const pw=!!SRV.pw,mail=SRV.mail!==false,vp=!!SRV.vipps;
-  $("aitext").textContent=vp?"Logg inn for å bruke AI-lesing. Med Vipps går det raskest"+(mail?", eller du kan få en engangskode på e-post.":".")+(pw?" Har du fått et testpassord, kan du bruke det.":""):mail?"Logg inn med e-postadressen din for å bruke AI-lesing. Du får en engangskode på e-post – ingen passord."+(pw?" Har du fått et testpassord, kan du bruke det i stedet.":""):"Skriv inn testpassordet du har fått for å bruke AI-lesing.";
+  $("aitext").textContent=vp?"Logg inn for å bruke AI-lesing. Med Vipps går det raskest"+(mail?", eller du kan få en engangskode på e-post.":".")+(pw?" Har du fått et testpassord, kan du bruke det.":""):mail?"Logg inn med e-postadressen din for å bruke AI-lesing. Du får en engangskode på e-post – ingen passord."+(pw?" Har du fått et testpassord, kan du bruke det i stedet.":""):pw?"Skriv inn testpassordet du har fått for å bruke AI-lesing.":"Innlogging er ikke satt opp ennå. Eieren av nettsiden må legge inn TEST_PASSWORD, e-post (RESEND_API_KEY og MAIL_FROM) eller Vipps hos Cloudflare.";
   $("lgv").hidden=!vp||!!lgEmail;$("lor").hidden=!(mail||pw);
   $("lg1").hidden=!mail||!!lgEmail;$("lgpw").hidden=!pw||!!lgEmail;$("lpwl").textContent=mail?"Har du fått et testpassord?":"Testpassord";$("lg2").hidden=!lgEmail;
   $("acct").hidden=!SRV.valid;
   $("hlogin").hidden=SRV.valid;$("hacct").hidden=!SRV.valid;
-  if(SRV.valid){$("hacctb").innerHTML=`<span class="em">${esc(SRV.email||"Konto")}</span><span class="ko">Konto</span>`;$("hacctb").title=SRV.email||"";$("husage").textContent=`Logget inn som ${SRV.email||""}. Brukt ${+SRV.used||0} av ${+SRV.limit||0} AI-lesinger ${SRV.tester?"for alle testere ":""}denne måneden.`}
-  if(SRV.valid)$("acct").innerHTML=`Logget inn som <b>${esc(SRV.email||"")}</b> · Brukt ${+SRV.used||0} av ${+SRV.limit||0} AI-lesinger ${SRV.tester?"for alle testere ":""}denne måneden · <button type="button" id="lout" style="all:unset;cursor:pointer;text-decoration:underline">Logg ut</button>`}
+  const use=SRV.tester?`Brukt ${+SRV.used||0} av ${+SRV.limit||0} AI-lesinger for alle testere denne måneden.`:`${+SRV.left||0} AI-lesinger igjen`+(SRV.exp&&SRV.left?`, gyldige til ${fmtExp(SRV.exp)}.`:".");
+  $("hbuy").hidden=!(SRV.valid&&SRV.pay&&!SRV.tester);updBuy();
+  const pf=SRV.profile,who=pf?(pf.type==="bedrift"?pf.firma:`${pf.fornavn} ${pf.etternavn}`):"";
+  $("hprof").hidden=!(SRV.valid&&!SRV.tester);
+  if(SRV.valid){$("hacctb").innerHTML=`<span class="em">${esc(who||SRV.email||"Konto")}</span><span class="ko">Konto</span>`;$("hacctb").title=SRV.email||"";$("husage").textContent=`Logget inn som ${who?who+" ("+(SRV.email||"")+")":SRV.email||""}. ${use}`;
+    $("acct").innerHTML=`Logget inn som <b>${esc(SRV.email||"")}</b> · ${esc(use)}${SRV.pay&&!SRV.tester?' <a href="#priser">Kjøp flere</a>':""} · <button type="button" id="lout" style="all:unset;cursor:pointer;text-decoration:underline">Logg ut</button>`}}
 const lerr=t=>{$("lerr").textContent=t||"";$("lerr").hidden=!t};
 const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})}).then(async r=>({ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))})).catch(()=>({ok:false,status:0,j:{}}));
 const AUTHMSG={bad_email:"Sjekk e-postadressen.",wait:"Vent et halvt minutt før du ber om en ny kode.",too_many:"Du har bedt om mange koder. Prøv igjen om en time.",mail_failed:"Klarte ikke å sende e-posten. Prøv igjen senere.",not_configured:"Innlogging er ikke satt opp på serveren ennå.",expired:"Koden er utløpt eller allerede brukt. Be om en ny kode.",too_many_tries:"For mange feil forsøk. Be om en ny kode.",forbidden:"Forespørselen ble avvist."};
@@ -988,18 +1030,66 @@ $("lverify").onclick=async()=>{const code=$("lcode").value.replace(/\D/g,"");if(
   if(code===vTried)return;vTried=code;
   if($("lverify").disabled)return;$("lverify").disabled=true;const r=await post("/api/auth/verify",{email:lgEmail,code});$("lverify").disabled=false;if(!r.ok&&(r.status===0||r.status>=500))vTried="";
   if(!r.ok){lerr(r.j.error==="wrong_code"?`Feil kode.${r.j.left>0?` Du har ${r.j.left} forsøk igjen.`:""}`:AUTHMSG[r.j.error]||"Noe gikk galt. Prøv igjen.");$("lcode").select();return}
-  await refreshSrv();lgEmail="";lerr("");closeLogin();aiCfgUI();updAI();status("Du er logget inn. Du kan nå lese kvitteringer med AI.")};
+  await refreshSrv();lgEmail="";lerr("");closeLogin();aiCfgUI();updAI();status("Du er logget inn. Du kan nå lese kvitteringer med AI.");if(needProfile())openProfile()};
 $("lpwgo").onclick=async()=>{const pw=$("lpw").value;const er=$("lpwerr");if(!pw){$("lpw").focus();return}
   if($("lpwgo").disabled)return;$("lpwgo").disabled=true;er.hidden=true;const r=await post("/api/auth/password",{password:pw});$("lpwgo").disabled=false;
   if(!r.ok){er.textContent=r.j.error==="wrong_password"?`Feil passord.${r.j.left>0&&r.j.left<=5?` Du har ${r.j.left} forsøk igjen.`:""}`:r.j.error==="too_many_tries"?"For mange feil forsøk. Prøv igjen om en time.":AUTHMSG[r.j.error]||"Noe gikk galt. Prøv igjen.";er.hidden=false;$("lpw").select();return}
   $("lpw").value="";await refreshSrv();closeLogin();aiCfgUI();updAI();status("Du er logget inn som tester. Du kan nå lese kvitteringer med AI.")};
+// ---------- Registrering: privat eller bedrift ----------
+const needProfile=()=>MODE==="server"&&SRV&&SRV.valid&&!SRV.tester&&!SRV.profile;
+let profPrev=null;
+function profType(){const b=($("proftype").querySelector("input:checked")||{}).value==="bedrift";$("pbiz").hidden=!b;$("pfnl").textContent=b?"Kontaktperson, fornavn":"Fornavn";$("penl").textContent=b?"Kontaktperson, etternavn":"Etternavn"}
+function openProfile(msg){if(MODE!=="server"||!SRV||!SRV.valid||SRV.tester)return;profPrev=document.activeElement;const p=SRV.profile||{},pre=SRV.prefill||{};
+  $("proftype").querySelector(`input[value="${p.type==="bedrift"?"bedrift":"privat"}"]`).checked=true;
+  $("pfirma").value=p.firma||"";$("porg").value=p.orgnr||"";$("pfn").value=p.fornavn||pre.fornavn||"";$("pen").value=p.etternavn||pre.etternavn||"";
+  $("proft").textContent=SRV.profile?"Dine opplysninger":"Fullfør registreringen";$("profsub").textContent=msg||(SRV.profile?"Endre opplysningene dine.":"Fyll inn opplysningene under før du bruker AI-lesing eller kjøper lesinger.");
+  $("proferr").hidden=true;profType();$("profm").hidden=false;($("pfn").value?$("profsave"):$("pfn")).focus()}
+function closeProfile(){$("profm").hidden=true;profPrev?.focus?.()}
+$("proftype").addEventListener("change",profType);
+$("profx").onclick=closeProfile;$("hprof").onclick=()=>{$("hmenu").hidden=true;openProfile()};
+$("profm").addEventListener("click",e=>{if(e.target.id==="profm")closeProfile()});
+$("profm").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeProfile()}if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="radio"){e.preventDefault();$("profsave").click()}});
+const PROFERR={type:"Velg privat eller bedrift.",fornavn:"Skriv inn fornavn.",etternavn:"Skriv inn etternavn.",firma:"Skriv inn firmanavnet.",orgnr:"Organisasjonsnummeret er ikke gyldig. Sjekk at alle de 9 sifrene er riktige."};
+$("profsave").onclick=async()=>{const type=($("proftype").querySelector("input:checked")||{}).value;
+  const body={type,fornavn:$("pfn").value,etternavn:$("pen").value,firma:$("pfirma").value,orgnr:$("porg").value.replace(/\s/g,"")};
+  const er=$("proferr");er.hidden=true;
+  for(const [k,el] of [["fornavn","pfn"],["etternavn","pen"],...(type==="bedrift"?[["firma","pfirma"],["orgnr","porg"]]:[])])if(!String(body[k]).trim()){er.textContent=PROFERR[k];er.hidden=false;$(el).focus();return}
+  busy($("profsave"),true,"Lagrer …");const r=await post("/api/profile",body);busy($("profsave"),false);
+  if(!r.ok){er.textContent=r.j.field?PROFERR[r.j.field]:r.j.error==="login_required"?"Du må logge inn på nytt.":"Klarte ikke å lagre. Prøv igjen.";er.hidden=false;if(r.j.field==="orgnr")$("porg").focus();return}
+  const first=!SRV.profile;SRV.profile=r.j.profile;delete SRV.prefill;closeProfile();aiCfgUI();updAI();if(first)notice("Takk! Registreringen er fullført. Du har "+(+SRV.left||0)+" gratis AI-lesinger.","ok")};
+
+// ---------- Kjøp med Vipps ----------
+const fmtExp=t=>new Intl.DateTimeFormat("nb-NO",{timeZone:"Europe/Oslo",day:"2-digit",month:"2-digit",year:"numeric"}).format(t);
+let noticeT;
+function notice(t,kind){$("noticet").textContent=t;$("notice").className="notice"+(kind?" "+kind:"");$("notice").hidden=false;clearTimeout(noticeT);if(kind!=="warn")noticeT=setTimeout(()=>{$("notice").hidden=true},12000)}
+$("noticex").onclick=()=>{$("notice").hidden=true};
+function updBuy(){const on=MODE==="server"&&SRV&&SRV.pay;document.querySelectorAll(".buy").forEach(b=>{
+  b.disabled=!on||!!(SRV&&SRV.valid&&SRV.tester);
+  b.textContent=!on?"Kommer snart":!SRV.valid?"Logg inn for å kjøpe":SRV.tester?"Ikke for testbrukere":`Kjøp for ${b.dataset.price}`})}
+document.addEventListener("click",async e=>{const b=e.target.closest(".buy");if(!b||b.disabled)return;
+  if(!SRV||!SRV.valid){openLogin();return}
+  if(needProfile()){openProfile("Fyll inn opplysningene dine før du kjøper.");return}
+  busy(b,true,"Åpner Vipps …");const r=await post("/api/pay/start",{plan:b.dataset.plan});
+  if(!r.ok||!r.j.url){busy(b,false);notice(r.j.error==="login_required"?"Du må logge inn på nytt.":r.j.error==="not_configured"?"Betaling er ikke satt opp ennå.":"Fikk ikke kontakt med Vipps. Prøv igjen om litt.","warn");if(r.j.error==="login_required"){SRV.valid=false;aiCfgUI()}return}
+  try{sessionStorage.setItem("oa.back",location.hash||"#priser")}catch(e){}location.href=r.j.url});
+async function payReturn(){const q=new URLSearchParams(location.search),ref=q.get("betaling");if(!ref)return;
+  let h="";try{h=sessionStorage.getItem("oa.back")||"";sessionStorage.removeItem("oa.back")}catch(e){}
+  history.replaceState(null,"",location.pathname+h);route();
+  notice("Sjekker betalingen hos Vipps …");
+  for(let i=0;i<8;i++){const r=await post("/api/pay/check",{ref});const st=r.j.state;
+    if(r.ok&&r.j.left!=null&&SRV){SRV.left=r.j.left;SRV.exp=r.j.exp;aiCfgUI();updAI()}
+    if(st==="paid"){notice(`Takk for kjøpet! Du har nå ${r.j.left} AI-lesinger`+(r.j.exp?`, gyldige til ${fmtExp(r.j.exp)}.`:"."),"ok");return}
+    if(st==="failed"){notice("Betalingen ble avbrutt eller gikk ut på tid. Ingenting er trukket.","warn");return}
+    if(st==="unknown"||r.status===401||r.status===400){notice("Fant ikke kjøpet. Er du logget inn med samme konto som da du kjøpte?","warn");return}
+    await new Promise(res=>setTimeout(res,1500))}
+  notice("Vi venter fortsatt på bekreftelse fra Vipps. Lesingene legges til automatisk når betalingen er godkjent, også om du lukker siden.","warn")}
 // Vipps: husk hvor brukeren var, og send til Vipps. Serveren sender tilbake med ?innlogging=...
 $("lvipps").onclick=()=>{try{sessionStorage.setItem("oa.back",location.hash||"")}catch(e){}location.href="/api/auth/vipps"};
 const VIPPSMSG={avbrutt:"Innloggingen med Vipps ble avbrutt.",utlopt:"Innloggingen tok for lang tid eller ble startet i en annen fane. Prøv igjen.","ingen-epost":"Vipps-kontoen din har ingen bekreftet e-postadresse. Bekreft e-posten i Vipps-appen, eller logg inn på en annen måte.","ikke-satt-opp":"Innlogging med Vipps er ikke satt opp ennå.",feil:"Noe gikk galt med innloggingen med Vipps. Prøv igjen."};
 function vippsReturn(){const q=new URLSearchParams(location.search),r=q.get("innlogging");if(!r)return;
   let h="";try{h=sessionStorage.getItem("oa.back")||"";sessionStorage.removeItem("oa.back")}catch(e){}
   history.replaceState(null,"",location.pathname+h);route();
-  if(r==="ok")status("Du er logget inn med Vipps. Du kan nå lese kvitteringer med AI.");else{openLogin();lerr(VIPPSMSG[r]||VIPPSMSG.feil)}}
+  if(r==="ok"){status("Du er logget inn med Vipps. Du kan nå lese kvitteringer med AI.");if(needProfile())openProfile()}else{openLogin();lerr(VIPPSMSG[r]||VIPPSMSG.feil)}}
 $("lpw").addEventListener("keydown",e=>{if(e.key==="Enter")$("lpwgo").click()});
 $("lcode").addEventListener("keydown",e=>{if(e.key==="Enter")$("lverify").click()});
 $("lcode").addEventListener("input",e=>{if(e.target.value.replace(/\D/g,"").length===6)$("lverify").click()});
@@ -1017,7 +1107,7 @@ $("hlogout").onclick=logout;
 (async()=>{
   if(window.claude){const s=await window.claude.use?.("sample").catch(()=>null);if(s){const l=await s.limits().catch(()=>null);if(l&&l.images){AIS=s;LIM=l.images;MODE="claude";updAI()}}return}
   if(!/^https?:$/.test(location.protocol))return;
-  try{const r=await fetch("/api/ai",{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.ready){MODE="server";SRV=j;AIS=apiBackend;LIM=API_LIM;updAI();aiCfgUI();vippsReturn();return}}}catch(e){}
+  try{const r=await fetch("/api/ai",{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.ready){MODE="server";SRV=j;AIS=apiBackend;LIM=API_LIM;updAI();aiCfgUI();vippsReturn();payReturn();if(needProfile()&&!new URLSearchParams(location.search).has("innlogging"))openProfile();return}}}catch(e){}
 })();
 
 for(const id of["file","dir"])$(id).addEventListener("change",e=>{addFiles([...e.target.files]);e.target.value=""});

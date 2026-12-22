@@ -6,6 +6,8 @@ Innhold
   src/worker.js       – sender /api/... til serverfunksjonene
   src/functions/...   – innlogging (/api/auth/...) og AI-lesing (/api/ai)
   src/functions/api/auth/vipps.js – innlogging med Vipps
+  src/functions/api/profile.js – registrering (privat eller bedrift)
+  src/functions/api/pay.js – kjøp av AI-lesinger med Vipps (pakker og priser står øverst i filen)
   src/lib/core.js     – felles hjelpefunksjoner
   src/quota.js        – teller for AI-lesinger (Durable Object)
   (AI-instruksjonen for hver prosjekttype ligger i src/functions/api/ai.js)
@@ -32,7 +34,6 @@ Innhold
      RESEND_API_KEY      – fra resend.com
      MAIL_FROM           – f.eks. Oppgjort AI <kode@dittdomene.no>
      SESSION_SECRET      – lang tilfeldig tekst, minst 40 tegn
-   Valgfritt: AI_MONTHLY_LIMIT (standard 300 lesinger per bruker per måned).
    Hemmelighetene kan først legges inn når én publisering har lyktes.
 
 4b. TESTPASSORD (valgfritt, men enklest for å komme i gang)
@@ -49,10 +50,11 @@ Innhold
    Åpne adressen som slutter på .workers.dev, trykk «Logg inn», og les en kvittering med AI.
 
 BESKYTTELSE MOT MISBRUK
-   - AI-lesinger reserveres i telleren FØR AI-en kalles. Kan ikke telleren nås,
+   - AI-lesinger trekkes fra saldoen i telleren FØR AI-en kalles. Kan ikke telleren nås,
      stoppes forespørselen.
    - Feiler AI-kallet, får brukeren lesingen tilbake.
    - Høyst 2 samtidige AI-forespørsler per bruker (4 for alle testere til sammen).
+   - Pris og antall lesinger bestemmes alltid av serveren, aldri av nettsiden.
    - Høyst 4 bilder per forespørsel.
    - Innloggingsforsøk telles i Durable Object-telleren, så de ikke kan omgås med
      mange samtidige forsøk: 5 forsøk per engangskode, 10 passordforsøk per
@@ -84,5 +86,43 @@ den bekreftede e-postadressen sin. Kvoten er den samme som ved innlogging med ko
 5. Vipps har egne regler for hvordan knappen skal se ut. Bytt gjerne den oransje
    tekstknappen med Vipps sin offisielle knapp før lansering (se Vipps sin designguide).
 6. Nevn i personvernerklæringen at e-posten fra Vipps brukes til innlogging og kvote.
+
+REGISTRERING
+============
+Etter første innlogging må brukeren fylle inn:
+  Privat:  fornavn og etternavn
+  Bedrift: firmanavn, organisasjonsnummer (kontrollsifferet sjekkes) og kontaktperson
+Det kreves før AI-lesing og kjøp, og kan endres i kontomenyen. Testere slipper registrering.
+Logger brukeren inn med Vipps, fylles navnet ut automatisk (scope «name» – slå det på for
+Login i Vipps-portalen hvis Vipps krever det). Opplysningene lagres i telleren (Durable Object)
+og følger med på hvert kjøp. Nevn dette i personvernerklæringen.
+
+BETALING MED VIPPS
+==================
+Pakker (endres i src/functions/api/pay.js):
+  Gratis        20 lesinger når man logger inn første gang
+  Skattesesong  99 kr  – 500 lesinger
+  Pluss         199 kr – 2000 lesinger
+  Påfyll        29 kr  – 200 lesinger
+Kjøpte lesinger gjelder til og med 31. desember året etter kjøpet. Flere kjøp legges sammen.
+Testere med passord kan ikke kjøpe; de deler TEST_LIMIT i måneden som før.
+
+Oppsett (samme Vipps-avtale og salgssted som Vipps-innloggingen):
+1. Bestill «Vipps på Nett» / betaling på nett for salgsstedet i Vipps-portalen.
+2. Hent nøklene for salgsstedet: client_id, client_secret, subscription key (Ocp-Apim-Subscription-Key)
+   og Merchant Serial Number (MSN). Bruk testnøklene først.
+3. Hos Cloudflare (alle som Secret):
+     VIPPS_CLIENT_ID, VIPPS_CLIENT_SECRET, VIPPS_SUBSCRIPTION_KEY, VIPPS_MSN
+     VIPPS_ENV = test   (mens du tester; slett den i produksjon)
+   Når alle fire nøklene er satt, blir kjøpsknappene på «Priser» aktive.
+4. Test i Vipps sitt testmiljø med Vipps MobilePay sin test-app og testbruker (se Vipps sin
+   dokumentasjon om testmiljøet).
+
+Slik virker det: Kunden velger pakke → godkjenner i Vipps → serveren sjekker betalingen,
+trekker beløpet og legger til lesingene. Lukker kunden siden før de kommer tilbake, fullføres
+kjøpet neste gang de åpner siden. Lesingene legges bare til én gang per kjøp.
+
+Før du tar betalt: vilkår for kjøp, angrerett for digitale tjenester, personvernerklæring,
+og sjekk merverdiavgift (grensen er 50 000 kr i året) med Skatteetaten eller en regnskapsfører.
 
 API-nøkler skal ALDRI ligge i GitHub eller i index.html, bare i Cloudflare.

@@ -1,7 +1,9 @@
 // Oppgjort AI – serverfunksjon som lar nettsiden bruke Claude til å lese kvitteringer. Rute: /api/ai
-// Miljøvariabler: ANTHROPIC_API_KEY, SESSION_SECRET. Valgfritt: TEST_PASSWORD og TEST_LIMIT (standard 200, delt av alle testere). Valgfritt: AI_MONTHLY_LIMIT (standard 300), AI_MODEL (standard claude-haiku-5-5).
+// Miljøvariabler: ANTHROPIC_API_KEY, SESSION_SECRET. Valgfritt: TEST_PASSWORD og TEST_LIMIT (standard 200, delt av alle testere), AI_MODEL (standard claude-haiku-5-5).
+// Vanlige brukere har en saldo: 20 gratis lesinger pluss det de kjøper (se pay.js). Testere deler en månedskvote.
 // Bindinger: KV og QUOTA (teller for AI-lesinger, se quota.js). Brukeren må være logget inn (kode på e-post eller testpassord).
-import { json, readSession, emailKey, month, sameOrigin, TESTER } from "../../lib/core.js";
+import { json, readSession, month, sameOrigin, TESTER } from "../../lib/core.js";
+import { counter, FREE_READS, expiry, payReady, settlePending } from "./pay.js";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_IMAGES = 4; // samme som nettsiden sender
@@ -69,20 +71,23 @@ function readProj(p) {
 }
 
 const num = (v, d) => Math.max(1, parseInt(v || String(d), 10) || d);
-// Vanlige brukere: AI_MONTHLY_LIMIT hver. Alle testere med passord deler TEST_LIMIT.
-const LIMIT = (env, email) => (email === TESTER ? num(env.TEST_LIMIT, 200) : num(env.AI_MONTHLY_LIMIT, 300));
+// Alle testere med passord deler TEST_LIMIT lesinger i måneden
+const TEST_LIMIT = (env) => num(env.TEST_LIMIT, 200);
 // Høyst så mange AI-forespørsler samtidig per innlogging (testere deler én innlogging)
 const MAX_INFLIGHT = (email) => (email === TESTER ? 4 : 2);
-const counter = async (env, email) => env.QUOTA.get(env.QUOTA.idFromName(await emailKey(env, email)));
 
 export async function onRequest({ request: req, env }) {
   const ready = !!env.ANTHROPIC_API_KEY && !!env.SESSION_SECRET && !!env.KV && !!env.QUOTA;
   const email = ready ? await readSession(env, req) : null;
 
   if (req.method === "GET") {
-    let used = 0;
-    if (email) try { used = await (await counter(env, email)).used(month()); } catch {}
-    return json({ ready, login: true, valid: !!email, email, used, limit: LIMIT(env, email), tester: email === TESTER, pw: !!env.TEST_PASSWORD, mail: !!(env.RESEND_API_KEY && env.MAIL_FROM), vipps: !!(env.VIPPS_CLIENT_ID && env.VIPPS_CLIENT_SECRET) });
+    const out = { ready, login: true, valid: !!email, email, tester: email === TESTER, pw: !!env.TEST_PASSWORD, mail: !!(env.RESEND_API_KEY && env.MAIL_FROM), vipps: !!(env.VIPPS_CLIENT_ID && env.VIPPS_CLIENT_SECRET), pay: payReady(env) };
+    if (email) try {
+      const q = await counter(env, email);
+      if (email === TESTER) { out.used = await q.used(month()); out.limit = TEST_LIMIT(env); }
+      else { await settlePending(env, q); Object.assign(out, await q.balance(FREE_READS, expiry())); out.profile = await q.getProfile(); if (!out.profile) out.prefill = await q.getPrefill(); }
+    } catch {}
+    return json(out);
   }
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
@@ -113,18 +118,20 @@ export async function onRequest({ request: req, env }) {
   const proj = readProj(body?.proj);
   if (!proj) return json({ error: "bad_request" }, 400);
 
-  // Månedlig tak per bruker. Lesingene reserveres FØR AI-en kalles. Kan ikke telleren
-  // nås, stoppes forespørselen – AI-en kalles aldri uten at bruken er talt.
-  const m = month();
+  // Lesingene trekkes fra saldoen (eller testernes månedskvote) FØR AI-en kalles. Kan ikke
+  // telleren nås, stoppes forespørselen – AI-en kalles aldri uten at bruken er talt.
+  const tester = email === TESTER, m = month();
   let q, res;
   try {
     q = await counter(env, email);
-    res = await q.reserve(m, count, LIMIT(env, email), MAX_INFLIGHT(email));
+    if (!tester && !(await q.getProfile())) return json({ error: "profile_required" }, 403);
+    res = tester ? await q.reserve(m, count, TEST_LIMIT(env), MAX_INFLIGHT(email)) : await q.reserveBal(count, MAX_INFLIGHT(email), FREE_READS, expiry());
   } catch {
     return json({ error: "storage_unavailable" }, 503);
   }
-  if (!res.ok) return json({ error: res.error, used: res.used, limit: res.limit }, 429);
-  const undo = () => q.release(res.id, m, count).catch(() => {});
+  if (!res.ok) return json({ error: res.error, used: res.used, limit: res.limit, left: res.left }, 429);
+  const done = (refund) => (tester ? q.release(res.id, m, refund ? count : 0) : q.releaseBal(res.id, refund)).catch(() => {});
+  const undo = () => done(true);
 
   let r;
   try {
@@ -154,6 +161,6 @@ export async function onRequest({ request: req, env }) {
     const data = await r.json();
     text = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
   } catch {}
-  await q.release(res.id, m, 0).catch(() => {});
-  return json({ text, used: res.used, limit: LIMIT(env, email) });
+  await done(false);
+  return json(tester ? { text, used: res.used, limit: TEST_LIMIT(env) } : { text, left: res.left });
 }
